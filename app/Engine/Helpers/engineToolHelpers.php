@@ -287,9 +287,16 @@ function getUserIP() {
 
 
 
-function clearCache() {
-    array_map('unlink', array_filter((array) glob(APPROOT . "/Cache/*.txt")));
-    return "All cached files cleared successfully.";
+function clearCache(string $cacheSlug = '') {
+    
+    if (mb_strlen($cacheSlug, 'UTF-8') > 1) {
+        // Remove cached gallery page
+        $dirPath = APPROOT . "/Cache";
+        array_map('unlink', array_filter((array) glob($dirPath . '/' . $cacheSlug . '_*.txt')));
+    } else {
+        array_map('unlink', array_filter((array) glob(APPROOT . "/Cache/*.txt")));
+        return "All cached files cleared successfully.";
+    }
 }
 
 
