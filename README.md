@@ -479,6 +479,124 @@ Views are under ```app/Views``` directory. It's possible to render them from rou
     });
 ```
 
+# Caching Response
+
+## View Caching System
+
+This caching system stores fully rendered HTML output in text files, allowing future requests to be served directly from disk instead of regenerating the page. This reduces database queries and page rendering time.
+
+### `cache(string $key, int $time = 20)`
+
+Stores the current rendered view in a cache file.
+
+#### Example
+
+```php
+return $res->render('welcome', [
+    'blog' => initModel('Article')->articles()
+])->cache('homepage', 86000);
+```
+
+---
+
+## Retrieve Cached View
+
+### `getCached(string $key)`
+
+You must call `getCached(string $key)` before rendering the view.
+
+#### Example
+
+```php
+// All items
+public function index($req, $res)
+{
+    $cacheKey = 'gallery'
+        . (checkAuth([1,2,3]) ? $_SESSION['userid'] : '')
+        . query('user')
+        . query('page');
+
+    // Load page from cache if available
+    $res->getCached($cacheKey);
+
+    // All other logic...
+
+    return $res->render('gallery/index', [
+        'something' => $something
+    ])->cache($cacheKey, 86000);
+}
+```
+
+### How It Works
+
+1. `getCached($cacheKey)` checks whether a valid cached version exists.
+2. If a cache file is found and has not expired, the cached HTML is immediately returned and script execution stops.
+3. If no valid cache exists, the page is rendered normally.
+4. `cache($cacheKey, 86000)` saves the rendered HTML for future requests.
+
+### Dynamic Cache Keys
+
+When a page contains user-specific or paginated content, include these values in the cache key.
+
+Example:
+
+```php
+$cacheKey = 'gallery'
+    . (checkAuth([1,2,3]) ? $_SESSION['userid'] : '')
+    . query('user')
+    . query('page');
+```
+
+This ensures different users and pages receive their own cached version.
+
+### Cache Lifetime
+
+The second argument of `cache()` defines the cache lifetime in seconds.
+
+```php
+->cache('homepage', 86000);
+```
+
+In this example, the cache remains valid for approximately 24 hours.
+
+---
+
+## Clear Cache Manually
+
+### `clearCache(string $cacheSlug = '')`
+
+Removes cached view files from the cache directory.
+
+### Remove All Cached Files
+
+If no argument is provided, all cached files will be deleted.
+
+```php
+clearCache();
+```
+
+### Remove a Specific Cached View
+
+Pass a cache key to remove only the cached files associated with that key.
+
+```php
+clearCache('homepage');
+```
+
+
+### Example
+```
+// Clear all cache
+clearCache();
+
+// Clear homepage cache only
+clearCahe('homepage');
+
+// Clear gallery cache only
+clearCache('gallery');
+```
+
+
 # Validation
 
 Validation seats under ```App\Engine\Libraries\Validation``` namespace. 
