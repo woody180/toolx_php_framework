@@ -51,11 +51,22 @@ trait ResponseTrait {
                     $text = "";
                     if (strtolower(ENV) === 'development') $text = "<b>From cache:</b><br>";
                     
-                    echo $text . file_get_contents("{$dirPath}/{$filename}.txt");
+                    $html = file_get_contents("{$dirPath}/{$filename}.txt");
+                    $html = str_replace('{{CSRF_META}}', '<meta name="csrf" content="'.csrf_hash().'" />', $html);
+                    
+                    echo $text . $html;
                     die;
                 }
             }
         }
+    }
+
+
+    // Fetch veiw
+    public function fetch(string $viewPath, array $arguments = []) {
+        $this->viewPath = $viewPath;
+        $templates = new \League\Plates\Engine(APPROOT . "/Views");
+        return $templates->render($viewPath, $arguments);
     }
 
 
@@ -66,7 +77,7 @@ trait ResponseTrait {
         
         $templates = new \League\Plates\Engine(APPROOT . "/Views");
         $this->viewHtml = $templates->render($viewPath, $arguments);
-        echo $this->viewHtml;
+        echo str_replace('{{CSRF_META}}', '<meta name="csrf" content="'.csrf_hash().'" />', $this->viewHtml);
         
         return $this;
     }
